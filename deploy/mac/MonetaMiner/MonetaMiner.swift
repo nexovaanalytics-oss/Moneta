@@ -180,6 +180,7 @@ final class MinerModel: ObservableObject {
     @Published var autostart = false
     @Published var threads = "all"
     @Published var cpus = ProcessInfo.processInfo.activeProcessorCount
+    @Published var version = ""                            // installierter Stand (moneta-miner.sh status)
     @Published var summary: Summary?
     @Published var threadRates: [Double] = []
     @Published var power = PowerInfo()
@@ -457,6 +458,7 @@ final class MinerModel: ObservableObject {
                 self.autostart = values["autostart"] == "1"
                 self.threads = values["threads"] ?? "all"
                 if let c = values["cpus"].flatMap({ Int($0) }), c > 0 { self.cpus = c }
+                self.version = values["version"] ?? ""
                 if let json = summaryJSON as? [String: Any] {
                     self.summary = Summary(json: json)
                     if self.lastError == "XMRig-API lehnt das Token ab" { self.lastError = nil }
@@ -660,6 +662,9 @@ struct CockpitView: View {
             row("Threads", threadsText)
             row("Strom", model.power.sourceText)
             row("Wärme", model.power.thermalText + (model.power.lowPowerMode ? " · Energiesparmodus an" : ""))
+            if !model.version.isEmpty {
+                row("Stand", model.version + " · Update im Terminal: moneta-miner.sh update")
+            }
         }
         .font(.callout)
     }

@@ -7,6 +7,9 @@
 #   deploy/mac/install.sh               einrichten bzw. aktualisieren
 #   deploy/mac/install.sh --uninstall   Agent, App und Skripte entfernen (Einstellungen und Log bleiben)
 #
+# Später aktualisieren: "$HOME/Library/Application Support/Moneta/moneta-miner.sh" update (holt den neuen Stand
+# von GitHub und führt dieses Skript ohne Rückfragen erneut aus; --check vergleicht nur).
+#
 # Der Installer sucht den XMR-Ledger im Heimnetz (GET /api/moneta, Port 8090), übernimmt daraus die
 # Pool-Adresse, schlägt Threads nach Geräteprofil vor (optional: einmessen.sh) und koppelt den Rechner mit dem
 # Code aus dem Dashboard (Seite „Geräte“). Ohne Ledger geht es wie bisher mit Pool-Adresse und [[miner]]-Block.
@@ -108,7 +111,7 @@ uninstall() {
 case "${1:-}" in
   --uninstall) uninstall; exit 0 ;;
   "") ;;
-  -h|--help) sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) die "Unbekannte Option: $1 (--uninstall, --help)" ;;
 esac
 
@@ -268,6 +271,22 @@ done
 install -m 644 "$SRC_DIR/profile.tsv" "$SUPPORT_DIR/profile.tsv"
 ok "Skripte nach $SUPPORT_DIR kopiert"
 
+# Installierten Stand festhalten (moneta-miner.sh status/update, Menüleisten-App)
+repo_root="$(git -C "$SRC_DIR" rev-parse --show-toplevel 2>/dev/null || true)"
+stand_commit="" stand_date="" stand_dirty=0
+if [ -n "$repo_root" ]; then
+  stand_commit="$(git -C "$repo_root" rev-parse HEAD 2>/dev/null || true)"
+  stand_date="$(git -C "$repo_root" log -1 --format=%cs 2>/dev/null || true)"
+  [ -z "$(git -C "$repo_root" status --porcelain -- deploy/mac 2>/dev/null)" ] || stand_dirty=1
+fi
+printf 'commit=%s\ndate=%s\nrepo=%s\ninstalled=%s\ndirty=%s\n' \
+  "$stand_commit" "$stand_date" "$repo_root" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$stand_dirty" > "$SUPPORT_DIR/installed"
+if [ -n "$stand_commit" ]; then
+  ok "Stand: ${stand_commit:0:7} vom $stand_date$([ "$stand_dirty" = 1 ] && echo ' (mit lokalen Änderungen)')"
+else
+  warn "Kein Git-Checkout – Stand unbekannt, moneta-miner.sh update geht nur mit einem Klon des Repositorys."
+fi
+
 miner_plist="$AGENT_DIR/$MINER_LABEL.plist"
 run_at_load=false
 if [ -f "$miner_plist" ] && [ "$(plutil -extract RunAtLoad raw -o - "$miner_plist" 2>/dev/null)" = true ]; then
@@ -387,7 +406,10 @@ fi
 # --- 5. Firewall -------------------------------------------------------------------------------------------
 say "7/8 macOS-Firewall"
 xmrig_real="$(real_path "$XMRIG_BIN")"
-if "$FW" --getglobalstate 2>/dev/null | grep -qi enabled; then
+if "$FW" --getglobalstate 2>/dev/null | grep -qi enabled \
+   && "$FW" --getappblocked "$xmrig_real" 2>/dev/null | grep -qi permitted; then
+  ok "Firewall-Freigabe für $xmrig_real vorhanden"
+elif "$FW" --getglobalstate 2>/dev/null | grep -qi enabled; then
   echo "  Die Firewall ist an. Der Ledger auf der NAS fragt die XMRig-API (Port $API_PORT) ab;"
   echo "  dafür braucht xmrig eine Freigabe für eingehende Verbindungen (zwei sudo-Befehle)."
   if yes_no "Freigabe jetzt einrichten?" j "${FIREWALL:-}"; then
@@ -503,4 +525,5 @@ cat <<EOF
   Steuerung: Menüleiste → Moneta Miner, oder im Terminal:
     "$ctl" start|stop|status|threads N|autostart on|off|log|heartbeat
   Einmessen (Threads und Watt): "$SUPPORT_DIR/einmessen.sh"
+  Aktualisieren: "$ctl" update   (nur prüfen: "$ctl" update --check)
 EOF

@@ -53,6 +53,23 @@ Without prompts (e.g. for several computers): `LEDGER=http://<NAS-IP>:8090 CODE=
 AUTOSTART=n FIREWALL=j START=n ~/Moneta/deploy/mac/install.sh`. Remove: `~/Moneta/deploy/mac/install.sh
 --uninstall` (settings, log and XMRig are kept).
 
+### Updating
+
+`moneta-miner.sh status` and the menu bar app (row "Stand") show the installed state (commit and date). To
+update:
+
+```bash
+"$HOME/Library/Application Support/Moneta/moneta-miner.sh" update --check   # compare only
+"$HOME/Library/Application Support/Moneta/moneta-miner.sh" update           # update
+```
+
+`update` fetches `main` from GitHub into the clone it was installed from (usually `~/Moneta`), lists the new changes
+to `deploy/mac`, fast-forwards `main` (only on `main` and without local changes) and runs `install.sh` again without
+prompts, using the saved settings (pool, threads, token, name, autostart; if XMRig was running, it is restarted). It
+does not touch the macOS firewall without asking: if the rule is missing (e.g. after `brew upgrade xmrig` with a new
+path), the installer prints the two `sudo` commands. Computers set up before this command: update once by hand with
+`git -C ~/Moneta pull --ff-only`, then `~/Moneta/deploy/mac/install.sh`.
+
 ## 1. Install XMRig
 
 ```bash
@@ -145,7 +162,7 @@ is doing:
   and thermal throttling.
 
 The *Dashboard* button opens `http://<pool-host>:8090`; put a different address into `~/.config/moneta/dashboard`.
-To update: `git pull`, then run `deploy/mac/install.sh` again (settings are kept).
+To update: see [Updating](#updating) (settings are kept).
 
 The same in the terminal:
 

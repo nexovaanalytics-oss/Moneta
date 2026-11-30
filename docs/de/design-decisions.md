@@ -5,6 +5,17 @@
 Warum Moneta so gebaut ist. Neue Einträge oben anfügen (Datum, Kontext, Entscheidung, Folgen).
 Diese deutsche Fassung ist die Referenz; Übersetzungen bitte mitziehen.
 
+### D-14 · 30.11.2026 – Aktualisieren auf Abruf: Stand anzeigen, Update-Befehle statt Auto-Update
+Der Ledger ist je Release fest eingetragen (`LEDGER_VERSION`), die Mac-Skripte folgen `main` und werden von
+`install.sh` kopiert. Ein `git pull` allein ändert auf dem Mac nichts, und das Ledger-Update zog die `compose.yaml` der
+NAS nicht mit – Rechner und NAS liefen so unbemerkt auf verschiedenen Ständen. Ein automatisches Update (Watchtower,
+launchd-Job mit `git pull`) würde Datenbank-Migrationen und Skriptänderungen ungesehen einspielen. Stattdessen merkt
+sich jeder Mac den installierten Commit (`status`, App), `moneta-miner.sh update` holt `main` und führt den Installer
+ohne Rückfragen aus, und `update-ledger.sh` gleicht die `compose.yaml` mit der Vorlage des Release ab und bietet eine
+neue Fassung von sich selbst an. `--check` meldet über den Rückgabewert, ob etwas ansteht (für eine Benachrichtigung
+per DSM-Aufgabenplaner). Updates laufen weiter nur, wenn man sie startet; die Anfragen an GitHub haben keinen Bezug
+zu Auszahlungen.
+
 ### D-13 · 20.11.2026 – Rechner einer Share: Login-Name, sonst Mining-Zeiten
 Hinter dem Docker-Port-Proxy sieht P2Pool bei jeder Verbindung nur die Gateway-Adresse; die Client-IP taugt dann
 nicht zur Zuordnung. Ein anderes Netzwerk für P2Pool (Host-Netz) oder ein Eingriff in den Docker-Dienst der NAS

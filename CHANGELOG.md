@@ -6,12 +6,24 @@ Contributors: add user-facing changes under "Unreleased".
 ## Unreleased
 
 **deploy/nas**
+- `update-ledger.sh` also compares `compose.yaml` with the release's template (`deploy/nas/compose.yaml` at tag
+  `ledger-vX.Y.Z`), shows the difference and replaces it only after asking (backup `compose.yaml.vor-X.Y.Z-<time>`,
+  then `docker compose up -d`; `--compose` replaces without asking, `-y` alone keeps it). It offers a newer version of
+  itself from `main` first (previous one kept as `update-ledger.sh.alt`). `--check` now also reports `compose.yaml`
+  and the script and exits with 3 when something is pending – e.g. for an email via the DSM Task Scheduler. Older
+  copies of the script need to be downloaded once more (design decision D-14).
 - New `deploy/nas/update-ledger.sh`: deploys a ledger release on the NAS in one step – asks GitHub for the latest
   `ledger-vX.Y.Z` (or takes a given version), asks for confirmation, pulls the image first, backs up the database
   inside the running container (SQLite backup incl. WAL), sets `LEDGER_VERSION` in `.env`, restarts `wallet-rpc`
   and `ledger` and prints the log and rollback steps. `--check` only compares versions. The version stays pinned.
 
 **deploy/mac**
+- New `moneta-miner.sh update`: fetches `main` into the clone the Mac was installed from, lists the new changes to
+  `deploy/mac`, fast-forwards (only on `main`, no local changes) and runs `install.sh` again without prompts using
+  the saved settings; `update --check` only compares (exit code 3 = update available). `install.sh` records the
+  installed commit in `~/Library/Application Support/Moneta/installed`; `moneta-miner.sh status` and the menu bar app
+  (1.2, row "Stand") show it. The installer skips the firewall question when `xmrig` is already allowed. Macs set up
+  earlier: once `git pull` and `install.sh` by hand (design decision D-14).
 - Fix: `install.sh` aborted at the end with `name…: unbound variable` on macOS (bash 3.2 reads the byte after
   `$name` in „$name“ as part of the variable name). The device name was already saved, but XMRig was not
   restarted. Variables before typographic quotes are now written as `${name}`.

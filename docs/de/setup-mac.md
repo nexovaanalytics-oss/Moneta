@@ -53,6 +53,23 @@ Ohne Rückfragen (z. B. für mehrere Rechner): `LEDGER=http://<NAS-IP>:8090 CODE
 AUTOSTART=n FIREWALL=j START=n ~/Moneta/deploy/mac/install.sh`. Entfernen: `~/Moneta/deploy/mac/install.sh
 --uninstall` (Einstellungen, Log und XMRig bleiben).
 
+### Aktualisieren
+
+Den installierten Stand (Commit und Datum) zeigen `moneta-miner.sh status` und die Menüleisten-App (Zeile
+„Stand“). Aktualisieren mit:
+
+```bash
+"$HOME/Library/Application Support/Moneta/moneta-miner.sh" update --check   # nur vergleichen
+"$HOME/Library/Application Support/Moneta/moneta-miner.sh" update           # aktualisieren
+```
+
+`update` holt `main` von GitHub in den Klon, aus dem installiert wurde (meist `~/Moneta`), zeigt die neuen
+Änderungen an `deploy/mac`, spult `main` vor (nur auf `main` und ohne lokale Änderungen) und führt `install.sh` ohne
+Rückfragen mit den gespeicherten Einstellungen erneut aus (Pool, Threads, Token, Name, Autostart; lief XMRig, startet
+er neu). Die macOS-Firewall fasst es ohne Rückfrage nicht an: Fehlt die Freigabe (z. B. nach `brew upgrade xmrig`
+mit neuem Pfad), nennt der Installer die zwei `sudo`-Befehle. Rechner, die vor diesem Befehl eingerichtet wurden,
+einmal von Hand aktualisieren: `git -C ~/Moneta pull --ff-only`, dann `~/Moneta/deploy/mac/install.sh`.
+
 ## 1. XMRig installieren
 
 ```bash
@@ -145,7 +162,7 @@ dieses Macs:
   Energiesparmodus und Wärmedrosselung.
 
 Der Knopf *Dashboard* öffnet `http://<Pool-Host>:8090`; eine andere Adresse in `~/.config/moneta/dashboard`
-eintragen. Aktualisieren: `git pull`, dann `deploy/mac/install.sh` erneut ausführen (Einstellungen bleiben).
+eintragen. Aktualisieren: siehe [Aktualisieren](#aktualisieren) (Einstellungen bleiben).
 
 Dasselbe im Terminal:
 

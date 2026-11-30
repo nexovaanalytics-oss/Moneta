@@ -5,6 +5,16 @@
 Why Moneta is built the way it is. Add new entries at the top (date, context, decision, consequences).
 The [German version](../de/design-decisions.md) is the reference.
 
+### D-14 · 30.11.2026 – Updating on request: show the installed state, update commands instead of auto-update
+The ledger is pinned per release (`LEDGER_VERSION`); the Mac scripts follow `main` and are copied by `install.sh`. A
+`git pull` alone changes nothing on the Mac, and the ledger update did not carry the NAS `compose.yaml` along – so
+computers and NAS quietly ran different states. An automatic update (Watchtower, a launchd job running `git pull`)
+would apply database migrations and script changes unseen. Instead, every Mac records the installed commit (`status`,
+app), `moneta-miner.sh update` fetches `main` and runs the installer without prompts, and `update-ledger.sh` compares
+`compose.yaml` with the release's template and offers a newer version of itself. `--check` reports through its exit
+code whether anything is pending (for a notification via the DSM Task Scheduler). Updates still only run when you
+start them; the requests to GitHub are unrelated to payouts.
+
 ### D-13 · 20.11.2026 – A share's computer: login name, otherwise mining times
 Behind Docker's port proxy P2Pool only sees the gateway address for every connection, so the client IP is useless
 for attribution. Another network for P2Pool (host network) or changing the NAS's Docker service would be deep

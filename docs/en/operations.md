@@ -43,8 +43,16 @@ For an image from a private fork: `sudo docker login ghcr.io -u <github-user>` w
 **With the update script** (recommended): it asks GitHub for the latest `ledger-vX.Y.Z` release, shows the
 change and asks for confirmation. It then pulls the image (nothing is changed before), backs up the database inside
 the running container (`ledger/data/ledger-vor-X.Y.Z-<time>.sqlite`, SQLite backup incl. WAL), sets
-`LEDGER_VERSION` in `.env`, restarts `wallet-rpc` and `ledger`, and prints the log and how to roll back. The version
-stays pinned – the script only runs when you start it. Download once (read it first):
+`LEDGER_VERSION` in `.env`, restarts `wallet-rpc` and `ledger`, and prints the log and how to roll back.
+
+It also compares `compose.yaml` with the release's template (`deploy/nas/compose.yaml` at tag `ledger-vX.Y.Z`). If
+they differ, it shows the difference and replaces the file only after asking (backup `compose.yaml.vor-X.Y.Z-<time>`,
+then `docker compose up -d` for all services – only changed ones are recreated). Your own changes are lost when
+replacing; answer "no" in that case and apply the change by hand. If `main` has a newer version of the script itself,
+it offers that first (the previous one is kept as `update-ledger.sh.alt`). The version stays pinned – the script only
+runs when you start it.
+
+Download once (read it first; fetch an older version without the `compose.yaml` check once more the same way):
 
 ```bash
 cd /volume1/docker/monero
@@ -56,12 +64,20 @@ Then for each update:
 
 ```bash
 cd /volume1/docker/monero
-sudo bash update-ledger.sh --check     # only show: pinned vs. latest version
+sudo bash update-ledger.sh --check     # only show: version, compose.yaml, script (exit code 3 = update available)
 sudo bash update-ledger.sh             # latest version, asks first
 sudo bash update-ledger.sh 1.2.0       # a specific version
+sudo bash update-ledger.sh -y --compose   # no questions, replace compose.yaml (-y alone keeps it)
 ```
 
-The only external request goes to `api.github.com` (list of releases) – at a time you choose, unrelated to payouts.
+**Notification instead of auto-update:** in DSM under Control Panel → Task Scheduler → Create → Scheduled Task →
+User-defined script (user `root`, e.g. weekly), enter `cd /volume1/docker/monero && bash update-ledger.sh --check` as
+the command and, in the task settings, choose "Send run details by email" with "only when the script terminates
+abnormally". `--check` exits with 3 when an update is available – then (or when GitHub could not be reached) you get
+an email. Requires email notifications to be set up in DSM.
+
+The external requests go to `api.github.com` (list of releases) and `raw.githubusercontent.com` (script and
+`compose.yaml` template) – at a time you choose, unrelated to payouts.
 
 **By hand:**
 

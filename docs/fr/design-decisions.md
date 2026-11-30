@@ -5,6 +5,17 @@
 Pourquoi Moneta est construit ainsi. Ajouter les nouvelles entrées en haut (date, contexte, décision,
 conséquences). La [version allemande](../de/design-decisions.md) sert de référence.
 
+### D-14 · 30.11.2026 – Mettre à jour à la demande : afficher l'état installé, commandes de mise à jour plutôt qu'automatisme
+Le ledger est figé par release (`LEDGER_VERSION`) ; les scripts Mac suivent `main` et sont copiés par `install.sh`.
+Un `git pull` seul ne change rien sur le Mac, et la mise à jour du ledger n'emportait pas le `compose.yaml` du NAS –
+ordinateurs et NAS tournaient ainsi sans qu'on le remarque sur des états différents. Une mise à jour automatique
+(Watchtower, tâche launchd avec `git pull`) appliquerait migrations de base de données et changements de scripts sans
+regard. À la place, chaque Mac enregistre le commit installé (`status`, application), `moneta-miner.sh update`
+récupère `main` et relance l'installateur sans questions, et `update-ledger.sh` compare `compose.yaml` au modèle de la
+release et propose une version plus récente de lui-même. `--check` indique par son code retour si quelque chose est
+en attente (pour une notification via le Planificateur de tâches DSM). Les mises à jour ne s'exécutent toujours que
+si on les lance ; les requêtes vers GitHub sont sans lien avec les paiements.
+
 ### D-13 · 20.11.2026 – Ordinateur d'une share : nom de login, sinon temps de minage
 Derrière le proxy de ports de Docker, P2Pool ne voit pour chaque connexion que l'adresse de la passerelle ; l'IP
 du client ne permet alors pas l'attribution. Un autre réseau pour P2Pool (réseau hôte) ou une intervention sur le

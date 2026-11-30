@@ -55,6 +55,24 @@ Sans questions (p. ex. pour plusieurs ordinateurs) : `LEDGER=http://<IP-NAS>:809
 AUTOSTART=n FIREWALL=j START=n ~/Moneta/deploy/mac/install.sh`. Désinstaller : `~/Moneta/deploy/mac/install.sh
 --uninstall` (réglages, journal et XMRig sont conservés).
 
+### Mettre à jour
+
+`moneta-miner.sh status` et l'application de barre des menus (ligne « Stand ») affichent l'état installé
+(commit et date). Pour mettre à jour :
+
+```bash
+"$HOME/Library/Application Support/Moneta/moneta-miner.sh" update --check   # comparer seulement
+"$HOME/Library/Application Support/Moneta/moneta-miner.sh" update           # mettre à jour
+```
+
+`update` récupère `main` depuis GitHub dans le clone d'où l'installation a été faite (en général `~/Moneta`), liste
+les nouvelles modifications de `deploy/mac`, avance `main` (uniquement sur `main` et sans modifications locales) et
+relance `install.sh` sans questions avec les réglages enregistrés (pool, threads, jeton, nom, démarrage automatique ;
+si XMRig tournait, il redémarre). Il ne touche pas au pare-feu macOS sans demander : si l'autorisation manque (p. ex.
+après `brew upgrade xmrig` avec un nouveau chemin), l'installateur affiche les deux commandes `sudo`. Ordinateurs
+configurés avant cette commande : mettre à jour une fois à la main avec `git -C ~/Moneta pull --ff-only`, puis
+`~/Moneta/deploy/mac/install.sh`.
+
 ## 1. Installer XMRig
 
 ```bash
@@ -150,8 +168,7 @@ tableau de bord. La fenêtre de l'application montre le fonctionnement de ce Mac
   aussi le mode économie d'énergie et le bridage thermique.
 
 Le bouton *Dashboard* ouvre `http://<hôte-du-pool>:8090` ; indiquer une autre adresse dans
-`~/.config/moneta/dashboard`. Mise à jour : `git pull`, puis relancer `deploy/mac/install.sh` (les réglages sont
-conservés).
+`~/.config/moneta/dashboard`. Mise à jour : voir [Mettre à jour](#mettre-à-jour) (les réglages sont conservés).
 
 La même chose dans le terminal :
 

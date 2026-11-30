@@ -5,28 +5,7 @@ Contributors: add user-facing changes under "Unreleased".
 
 ## Unreleased
 
-**ledger**
-- Payout → computer: the ledger reads the P2Pool log read-only and incrementally (`[pool] log`, default
-  `/p2pool/p2pool.log`; `sidechain` = `mini`/`nano`/`main` sets the PPLNS window) and stores your own shares with
-  client address and login name. Each payout is split across the shares in its PPLNS window by share difficulty
-  and mapped to devices via `[[miner]]`/paired computers (a login matching a device name wins over the IP).
-  Labelled „exakt“, „teilweise“ (log starts inside the window) or „geschätzt“ (no log: split by hash share from
-  the hourly values). Shown under **Zuflüsse** (column „Verursacht von“, table „Je Rechner“) and **Auswertung**
-  (timeline „Shares und Auszahlungen“, columns „Shares“ and „zugeordnet XMR“). Display only – inflows, prices,
-  report and tax data are unchanged. Past payouts are attributed as far back as `p2pool.log` reaches. No external
-  services are queried (design decision D-12).
-- DB schema v5 (additive: `p2pool_shares`, `p2pool_payouts`).
-- Payout → computer behind Docker: P2Pool behind Docker's port proxy only sees the gateway address, so the client
-  IP cannot identify a computer. A share's computer now comes from the XMRig login (device name, matched the way
-  P2Pool shortens it), then the client IP, then the ledger's mining times at the time of the share: only one
-  computer mining → „eindeutig“, several → split by their hashrate at that moment („geschätzt“, hollow diamond in
-  the chart). The result is stored per share, since per-minute values are deleted after 30 days. New method label
-  „eindeutig“; the table „Je Rechner“ counts it as „exakt/eindeutig“ (design decision D-13).
-- DB schema v6 (additive: `p2pool_shares.source`, `p2pool_shares.parts`).
-
 **deploy/nas**
-- `compose.yaml`: the `ledger` service mounts `p2pool-data:/p2pool:ro` (for the P2Pool log). Replace
-  `compose.yaml` on the NAS when updating and run `docker compose up -d`; without it, payouts are only estimated.
 - New `deploy/nas/update-ledger.sh`: deploys a ledger release on the NAS in one step – asks GitHub for the latest
   `ledger-vX.Y.Z` (or takes a given version), asks for confirmation, pulls the image first, backs up the database
   inside the running container (SQLite backup incl. WAL), sets `LEDGER_VERSION` in `.env`, restarts `wallet-rpc`
@@ -89,6 +68,31 @@ Contributors: add user-facing changes under "Unreleased".
   `~/.config/moneta/einmessung.json` (used by installer and pairing).
 - Fix: the docs and installer claimed the Homebrew build donates 0 %; like all official XMRig builds it donates at
   least 1 % (`--donate-level 0` is ignored). Corrected in `setup-mac.md` and D-09.
+
+## ledger 1.5.0 – 2026-11-30
+
+**Update note:** this release needs the new `deploy/nas/compose.yaml` on the NAS (the `ledger` service mounts
+`p2pool-data:/p2pool:ro` for the P2Pool log). Replace `compose.yaml` before running `update-ledger.sh`; without the
+mount the ledger still starts, but payouts are only attributed by estimate. Macs: `git pull`, then run
+`deploy/mac/install.sh` again so XMRig logs in with the device name.
+
+- Payout → computer: the ledger reads the P2Pool log read-only and incrementally (`[pool] log`, default
+  `/p2pool/p2pool.log`; `sidechain` = `mini`/`nano`/`main` sets the PPLNS window) and stores your own shares with
+  client address and login name. Each payout is split across the shares in its PPLNS window by share difficulty
+  and mapped to devices via `[[miner]]`/paired computers (a login matching a device name wins over the IP).
+  Labelled „exakt“, „teilweise“ (log starts inside the window) or „geschätzt“ (no log: split by hash share from
+  the hourly values). Shown under **Zuflüsse** (column „Verursacht von“, table „Je Rechner“) and **Auswertung**
+  (timeline „Shares und Auszahlungen“, columns „Shares“ and „zugeordnet XMR“). Display only – inflows, prices,
+  report and tax data are unchanged. Past payouts are attributed as far back as `p2pool.log` reaches. No external
+  services are queried (design decision D-12).
+- DB schema v5 (additive: `p2pool_shares`, `p2pool_payouts`).
+- Payout → computer behind Docker: P2Pool behind Docker's port proxy only sees the gateway address, so the client
+  IP cannot identify a computer. A share's computer now comes from the XMRig login (device name, matched the way
+  P2Pool shortens it), then the client IP, then the ledger's mining times at the time of the share: only one
+  computer mining → „eindeutig“, several → split by their hashrate at that moment („geschätzt“, hollow diamond in
+  the chart). The result is stored per share, since per-minute values are deleted after 30 days. New method label
+  „eindeutig“; the table „Je Rechner“ counts it as „exakt/eindeutig“ (design decision D-13).
+- DB schema v6 (additive: `p2pool_shares.source`, `p2pool_shares.parts`).
 
 ## ledger 1.4.0 – 2026-11-14
 
